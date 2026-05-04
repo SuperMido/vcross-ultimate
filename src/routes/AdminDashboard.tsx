@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import type { Party, Profile } from "../lib/database.types";
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { checkForUpdate } from "../lib/updater";
+import { getVersion } from "@tauri-apps/api/app";
 
 const randomCode = () =>
   Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
@@ -72,17 +74,59 @@ export default function AdminDashboard() {
     }
   };
 
-  const showOverlay = async () => {
-    const overlay = await getCurrentWebviewWindow();
-    // best-effort: open overlay window if it isn't visible
-    try { await overlay.show(); } catch { /* fall through */ }
+  const showOverlay = async (party: Party) => {
+    setError(null);
+    try {
+      const existing = await WebviewWindow.getByLabel("overlay");
+      if (existing) await existing.close();
+
+      const overlay = new WebviewWindow("overlay", {
+        url: `index.html#/overlay?party=${party.id}&cd=${party.cooldown_seconds}`,
+        title: `VCross Overlay · ${party.code}`,
+        width: 480,
+        height: 120,
+        x: 40,
+        y: 40,
+        transparent: true,
+        decorations: false,
+        alwaysOnTop: true,
+        skipTaskbar: true,
+        focus: false,
+        shadow: false,
+      });
+      overlay.once("tauri://error", (e) => setError(`Overlay error: ${JSON.stringify(e.payload)}`));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to open overlay");
+    }
+  };
+
+  const hideOverlay = async () => {
+    const existing = await WebviewWindow.getByLabel("overlay");
+    if (existing) await existing.close();
+  };
+
+  const [version, setVersion] = useState<string>("");
+  const [updateMsg, setUpdateMsg] = useState<string>("");
+  useEffect(() => { getVersion().then(setVersion); }, []);
+
+  const manualUpdateCheck = async () => {
+    setUpdateMsg("Checking…");
+    const info = await checkForUpdate();
+    if (!info.available) {
+      setUpdateMsg("You're on the latest version.");
+      return;
+    }
+    setUpdateMsg(`Installing v${info.version}…`);
+    await info.install();
   };
 
   return (
     <main className="container">
       <header style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
-        <h2>Admin · {profile?.username}</h2>
-        <div className="row" style={{ gap: 8 }}>
+        <h2>Admin · {profile?.username} <span style={{ fontSize: 12, opacity: 0.6 }}>v{version}</span></h2>
+        <div className="row" style={{ gap: 8, alignItems: "center" }}>
+          <button type="button" onClick={manualUpdateCheck}>Check for update</button>
+          {updateMsg && <span style={{ fontSize: 12, opacity: 0.7 }}>{updateMsg}</span>}
           <Link to="/change-password"><button type="button">Change password</button></Link>
           <button onClick={signOut}>Sign out</button>
         </div>
@@ -93,7 +137,7 @@ export default function AdminDashboard() {
         <div className="row" style={{ gap: 8 }}>
           <input placeholder="Party name (optional)" value={partyName} onChange={(e) => setPartyName(e.target.value)} />
           <button onClick={createParty}>Create party</button>
-          <button onClick={showOverlay}>Show overlay</button>
+          <button onClick={hideOverlay}>Hide overlay</button>
         </div>
         <ul style={{ listStyle: "none", padding: 0 }}>
           {parties.map((p) => (
@@ -113,6 +157,7 @@ export default function AdminDashboard() {
                 <button onClick={() => updateParty(p.id, { detection_active: !p.detection_active })}>
                   {p.detection_active ? "Stop detection" : "Start detection"}
                 </button>
+                <button onClick={() => showOverlay(p)}>Show overlay</button>
               </div>
             </li>
           ))}
