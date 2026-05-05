@@ -22,26 +22,34 @@ export default function Login() {
   };
 
   return (
-    <main className="container">
-      <h1>VCross Ultimate</h1>
-      <form onSubmit={onSubmit} className="row" style={{ flexDirection: "column", gap: 12, maxWidth: 320 }}>
-        <input
-          placeholder="Username"
-          value={username}
-          autoCapitalize="none"
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        {error && <p style={{ color: "salmon" }}>{error}</p>}
-      </form>
+    <main className="container container--center">
+      <div className="card fade-in">
+        <div className="text-center mb-md">
+          <h1>VCross Ultimate</h1>
+          <p className="muted mt-sm">Sign in to continue</p>
+        </div>
+        <form onSubmit={onSubmit} className="stack">
+          <input
+            placeholder="Username"
+            value={username}
+            autoCapitalize="none"
+            autoFocus
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn-primary w-full" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+          {error && <p className="error-text">{error}</p>}
+        </form>
+      </div>
     </main>
   );
 }

@@ -44,6 +44,7 @@ create table public.parties (
   name              text,
   created_by        uuid not null references public.profiles(id) on delete cascade,
   cooldown_seconds  int  not null default 120 check (cooldown_seconds > 0),
+  default_hotkey    text not null default 'Z',
   detection_active  boolean not null default false,
   created_at        timestamptz not null default now()
 );
@@ -53,6 +54,7 @@ create table public.party_members (
   party_id           uuid not null references public.parties(id) on delete cascade,
   user_id            uuid not null references public.profiles(id) on delete cascade,
   position           int check (position is null or position between 1 and 20),
+  hotkey             text not null default 'Z',
   detection_enabled  boolean not null default false,
   joined_at          timestamptz not null default now(),
   unique (party_id, user_id),

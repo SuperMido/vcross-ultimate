@@ -38,39 +38,45 @@ export default function ChangePassword() {
   const forced = profile?.must_change_password;
 
   return (
-    <main className="container">
-      <header style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-        <h2>Change password</h2>
-        <button onClick={signOut}>Sign out</button>
-      </header>
-      {forced && (
-        <p style={{ opacity: 0.8 }}>
-          You need to set a new password before continuing.
-        </p>
-      )}
-      <form onSubmit={submit} className="row" style={{ flexDirection: "column", gap: 12, maxWidth: 320 }}>
-        <input
-          type="password"
-          placeholder="New password (min 4)"
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-          required
-          autoFocus
-        />
-        <input
-          type="password"
-          placeholder="Confirm new password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          required
-        />
-        <div className="row" style={{ gap: 8 }}>
-          <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-          {!forced && <button type="button" onClick={() => navigate(-1)}>Cancel</button>}
+    <main className="container container--center">
+      <div className="card fade-in">
+        <div className="space-between mb-md">
+          <h2>Change Password</h2>
+          <button onClick={signOut} className="btn-sm btn-danger">Sign out</button>
         </div>
-        {error && <p style={{ color: "salmon" }}>{error}</p>}
-        {done && <p style={{ color: "lightgreen" }}>Password updated.</p>}
-      </form>
+
+        {forced && (
+          <p className="muted mb-md">
+            You need to set a new password before continuing.
+          </p>
+        )}
+
+        <form onSubmit={submit} className="stack">
+          <input
+            type="password"
+            placeholder="New password (min 4)"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            required
+            autoFocus
+          />
+          <input
+            type="password"
+            placeholder="Confirm new password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+          <div className="row gap-sm">
+            <button type="submit" className="btn-primary" disabled={busy}>
+              {busy ? "Saving…" : "Save Password"}
+            </button>
+            {!forced && <button type="button" onClick={() => navigate(-1)}>Cancel</button>}
+          </div>
+          {error && <p className="error-text">{error}</p>}
+          {done && <p className="success-text">✓ Password updated successfully.</p>}
+        </form>
+      </div>
     </main>
   );
 }

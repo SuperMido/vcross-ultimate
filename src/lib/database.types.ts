@@ -15,6 +15,7 @@ export type Party = {
   name: string | null;
   created_by: string;
   cooldown_seconds: number;
+  default_hotkey: string;
   detection_active: boolean;
   created_at: string;
 };
@@ -24,6 +25,7 @@ export type PartyMember = {
   party_id: string;
   user_id: string;
   position: number | null;
+  hotkey: string;
   detection_enabled: boolean;
   joined_at: string;
 };
@@ -39,7 +41,7 @@ export type UltimateEvent = {
 
 type ProfileInsert = { id: string; username: string } & Partial<Omit<Profile, "id" | "username">>;
 type PartyInsert = { code: string; created_by: string } & Partial<Omit<Party, "code" | "created_by">>;
-type PartyMemberInsert = { party_id: string; user_id: string } & Partial<Omit<PartyMember, "party_id" | "user_id">>;
+type PartyMemberInsert = { party_id: string; user_id: string } & Partial<Omit<PartyMember, "party_id" | "user_id" | "id">>;
 type UltimateEventInsert = { party_id: string; user_id: string; ready_at?: string } & Partial<UltimateEvent>;
 
 export type Database = {

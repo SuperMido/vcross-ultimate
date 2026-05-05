@@ -18,7 +18,7 @@ export default function JoinParty() {
     try {
       const { data: party, error: pErr } = await supabase
         .from("parties")
-        .select("id")
+        .select("id, default_hotkey")
         .eq("code", code.trim().toUpperCase())
         .single();
       if (pErr || !party) throw new Error("Party not found");
@@ -26,7 +26,7 @@ export default function JoinParty() {
       const { error: jErr } = await supabase
         .from("party_members")
         .upsert(
-          { party_id: party.id, user_id: profile.id },
+          { party_id: party.id, user_id: profile.id, hotkey: party.default_hotkey },
           { onConflict: "party_id,user_id", ignoreDuplicates: true },
         );
       if (jErr) throw jErr;
@@ -41,25 +41,42 @@ export default function JoinParty() {
 
   return (
     <main className="container">
-      <header style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
-        <h2>Hi, {profile?.username}</h2>
-        <div className="row" style={{ gap: 8 }}>
-          <Link to="/change-password"><button type="button">Change password</button></Link>
-          <button onClick={signOut}>Sign out</button>
+      <div className="topbar fade-in">
+        <h2>
+          Hi, {profile?.username} 👋
+          {profile?.role === "admin" && <span className="badge">Admin</span>}
+        </h2>
+        <div className="row gap-sm">
+          {profile?.role === "admin" && (
+            <Link to="/admin">
+              <button type="button" className="btn-sm btn-primary">Admin Panel</button>
+            </Link>
+          )}
+          <Link to="/change-password">
+            <button type="button" className="btn-sm">Change password</button>
+          </Link>
+          <button onClick={signOut} className="btn-sm btn-danger">Sign out</button>
         </div>
-      </header>
-      <h1>Join a party</h1>
-      <form onSubmit={join} className="row" style={{ gap: 8 }}>
-        <input
-          placeholder="PARTY CODE"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          style={{ textTransform: "uppercase" }}
-          required
-        />
-        <button type="submit" disabled={busy}>{busy ? "Joining…" : "Join"}</button>
-      </form>
-      {error && <p style={{ color: "salmon" }}>{error}</p>}
+      </div>
+
+      <div className="card fade-in text-center">
+        <h1>Join a Party</h1>
+        <p className="muted mt-sm mb-md">Enter the party code to join your team</p>
+        <form onSubmit={join} className="stack">
+          <input
+            placeholder="PARTY CODE"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            style={{ textTransform: "uppercase", textAlign: "center", letterSpacing: "0.1em", fontSize: "1.1rem" }}
+            autoFocus
+            required
+          />
+          <button type="submit" className="btn-primary w-full" disabled={busy}>
+            {busy ? "Joining…" : "Join Party"}
+          </button>
+        </form>
+        {error && <p className="error-text">{error}</p>}
+      </div>
     </main>
   );
 }
